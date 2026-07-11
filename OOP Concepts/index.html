@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OOP, Drafted Like Blueprints</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1929;
+    --bg-elevated:#0f2135;
+    --bg-panel:#0d1e30;
+    --grid-line:rgba(127,219,255,0.07);
+    --grid-line-strong:rgba(127,219,255,0.14);
+    --line:#5ec8d8;
+    --line-bright:#9fe8f2;
+    --accent:#ffb454;
+    --accent-soft:rgba(255,180,84,0.14);
+    --accent-dim:#c98a3e;
+    --text:#eaf2f8;
+    --text-muted:#8aa4b8;
+    --text-faint:#5a7387;
+    --error:#ff7a7a;
+    --success:#7fd88f;
+    --radius:2px;
+    --font-display:'Space Mono', monospace;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(0deg, var(--grid-line) 0px, var(--grid-line) 1px, transparent 1px, transparent 32px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0px, var(--grid-line) 1px, transparent 1px, transparent 32px),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;}
+  }
+
+  a{color:var(--line-bright);}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  h1,h2,h3{font-family:var(--font-display); font-weight:700; letter-spacing:0.01em; margin:0;}
+  code, pre, textarea, .mono{font-family:var(--font-mono);}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+
+  /* ---------- NAV ---------- */
+  .sheet-nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,25,41,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--grid-line-strong);
+  }
+  .sheet-nav .wrap{
+    display:flex; align-items:center; gap:22px;
+    padding:14px 28px; overflow-x:auto;
+  }
+  .sheet-nav .brand{
+    font-family:var(--font-display); font-weight:700; color:var(--line-bright);
+    font-size:14px; white-space:nowrap; padding-right:10px; border-right:1px solid var(--grid-line-strong);
+    margin-right:4px;
+  }
+  .sheet-nav a{
+    font-family:var(--font-mono); font-size:12.5px; color:var(--text-muted);
+    text-decoration:none; white-space:nowrap; letter-spacing:0.03em;
+    padding:4px 2px; border-bottom:2px solid transparent;
+  }
+  .sheet-nav a:hover{color:var(--line-bright); border-color:var(--line);}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:76px 0 40px;}
+  .eyebrow{
+    display:inline-block; font-family:var(--font-mono); font-size:12px; letter-spacing:0.14em;
+    color:var(--accent); border:1px solid var(--accent-dim); background:var(--accent-soft);
+    padding:5px 10px; border-radius:var(--radius); margin-bottom:22px;
+  }
+  .hero h1{
+    font-size:clamp(32px, 5vw, 56px); line-height:1.08; max-width:820px; color:var(--line-bright);
+  }
+  .hero h1 span{color:var(--accent);}
+  .hero p.lede{
+    font-size:17px; color:var(--text-muted); max-width:620px; margin-top:20px;
+  }
+
+  .pillars{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:44px;
+  }
+  .pillar-card{
+    border:1px solid var(--grid-line-strong); background:var(--bg-panel);
+    padding:16px; border-radius:var(--radius); text-decoration:none; color:var(--text);
+    transition:border-color .15s, transform .15s;
+    display:block;
+  }
+  .pillar-card:hover{border-color:var(--line); transform:translateY(-2px);}
+  .pillar-card .num{font-family:var(--font-mono); font-size:11px; color:var(--text-faint);}
+  .pillar-card .name{font-family:var(--font-display); font-size:15px; margin-top:6px; color:var(--line-bright);}
+  .pillar-card .desc{font-size:12.5px; color:var(--text-muted); margin-top:6px; line-height:1.5;}
+
+  /* ---------- SHEET (section panel) ---------- */
+  .sheet{
+    position:relative; margin:70px 0; border:1px solid var(--grid-line-strong);
+    background:var(--bg-panel); border-radius:var(--radius); padding:44px 44px 30px;
+  }
+  .sheet::before, .sheet::after,
+  .sheet .tick-br, .sheet .tick-bl{
+    content:""; position:absolute; width:14px; height:14px; border-color:var(--line); opacity:0.6;
+  }
+  .sheet::before{top:-1px; left:-1px; border-top:2px solid var(--line); border-left:2px solid var(--line);}
+  .sheet::after{top:-1px; right:-1px; border-top:2px solid var(--line); border-right:2px solid var(--line);}
+  .sheet .tick-bl{bottom:-1px; left:-1px; border-bottom:2px solid var(--line); border-left:2px solid var(--line);}
+  .sheet .tick-br{bottom:-1px; right:-1px; border-bottom:2px solid var(--line); border-right:2px solid var(--line);}
+
+  .sheet-label{
+    position:absolute; right:44px; bottom:10px; font-family:var(--font-mono);
+    font-size:11px; letter-spacing:0.08em; color:var(--text-faint);
+  }
+  .sheet h2{font-size:26px; color:var(--line-bright);}
+  .sheet .kicker{font-family:var(--font-mono); font-size:12px; color:var(--accent); letter-spacing:0.1em; margin-bottom:10px; display:block;}
+  .sheet .intro{color:var(--text-muted); max-width:680px; margin:14px 0 28px; font-size:15px;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start;}
+
+  /* ---------- Code sandbox ---------- */
+  .sandbox{border:1px solid var(--grid-line-strong); border-radius:var(--radius); overflow:hidden; background:#081525;}
+  .sandbox-bar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 12px; background:var(--bg-elevated); border-bottom:1px solid var(--grid-line-strong);
+  }
+  .sandbox-bar .label{font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); letter-spacing:0.05em;}
+  .run-btn{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:0.04em; color:#0b1929;
+    background:var(--accent); border:none; padding:6px 12px; border-radius:var(--radius);
+    cursor:pointer; font-weight:600; transition:background .15s, transform .1s;
+  }
+  .run-btn:hover{background:var(--line-bright);}
+  .run-btn:active{transform:scale(0.97);}
+  .code-input{
+    width:100%; min-height:230px; background:#081525; color:var(--text);
+    border:none; padding:16px; font-size:13px; line-height:1.6; resize:vertical;
+    tab-size:2;
+  }
+  .code-input:focus{outline:none; background:#0a1a2c;}
+  .console{
+    border-top:1px solid var(--grid-line-strong); background:#050e18;
+    min-height:90px; max-height:220px; overflow-y:auto; padding:10px 14px;
+    font-family:var(--font-mono); font-size:12.5px;
+  }
+  .console::before{content:"console output"; display:block; color:var(--text-faint); font-size:10.5px; letter-spacing:0.08em; margin-bottom:6px;}
+  .console-line{color:var(--success); padding:2px 0; white-space:pre-wrap; word-break:break-word;}
+  .console-line.error{color:var(--error);}
+  .console-empty{color:var(--text-faint); font-style:italic;}
+
+  .note{
+    font-size:13px; color:var(--text-muted); background:var(--bg-elevated);
+    border-left:2px solid var(--line); padding:10px 14px; border-radius:0 var(--radius) var(--radius) 0; margin-top:16px;
+  }
+  .note strong{color:var(--line-bright);}
+
+  /* ---------- Stamping press (signature element) ---------- */
+  .press-grid{display:grid; grid-template-columns:1.1fr 1fr; gap:32px; align-items:start;}
+  .press-controls{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:18px;}
+  .press-controls label{
+    display:flex; flex-direction:column; gap:5px; font-family:var(--font-mono); font-size:11px;
+    color:var(--text-faint); letter-spacing:0.05em; flex:1; min-width:110px;
+  }
+  .press-controls input{
+    background:#081525; border:1px solid var(--grid-line-strong); color:var(--text);
+    padding:8px 9px; border-radius:var(--radius); font-family:var(--font-mono); font-size:13px;
+  }
+  .press-controls input:focus{outline:none; border-color:var(--line);}
+  .stamp-btn{
+    font-family:var(--font-display); font-weight:700; font-size:13px; letter-spacing:0.03em;
+    background:var(--accent); color:#0b1929; border:none; padding:11px 18px; border-radius:var(--radius);
+    cursor:pointer; width:100%; transition:background .15s, transform .1s;
+  }
+  .stamp-btn:hover{background:var(--line-bright);}
+  .stamp-btn:active{transform:scale(0.98);}
+
+  .press-machine{width:100%; height:auto; display:block; margin:6px 0 10px;}
+  .press-arm{transform-origin:center top; transition:transform .18s ease-out;}
+  .press-arm.slam{animation:slam .42s ease-out;}
+  @keyframes slam{
+    0%{transform:translateY(0);}
+    35%{transform:translateY(26px);}
+    55%{transform:translateY(26px);}
+    100%{transform:translateY(0);}
+  }
+  .press-spark{opacity:0; }
+  .press-spark.show{animation:spark .42s ease-out;}
+  @keyframes spark{
+    0%,30%{opacity:0;}
+    45%{opacity:1;}
+    100%{opacity:0;}
+  }
+
+  .code-log{
+    font-family:var(--font-mono); font-size:12px; color:var(--line-bright);
+    background:#081525; border:1px solid var(--grid-line-strong); border-radius:var(--radius);
+    padding:12px 14px; max-height:120px; overflow-y:auto; margin-top:14px;
+  }
+  .code-log div{padding:1px 0; color:var(--text-muted);}
+  .code-log div:last-child{color:var(--success);}
+
+  .object-tray{
+    display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; min-height:70px;
+    align-content:flex-start;
+  }
+  .obj-card{
+    position:relative; border:1px solid var(--line); background:var(--bg-elevated);
+    border-radius:var(--radius); padding:12px 14px 10px; width:150px;
+    animation:cardIn .3s ease-out;
+  }
+  @keyframes cardIn{
+    from{opacity:0; transform:translateY(10px) scale(0.96);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  .obj-card .serial{font-family:var(--font-mono); font-size:10px; color:var(--accent); letter-spacing:0.06em;}
+  .obj-card .oname{font-family:var(--font-display); font-size:14px; margin-top:4px; color:var(--line-bright);}
+  .obj-card .ostat{font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-top:5px;}
+  .obj-card .punch{position:absolute; top:8px; right:8px; width:8px; height:8px; border-radius:50%; border:1px solid var(--line); opacity:0.5;}
+  .tray-empty{color:var(--text-faint); font-size:13px; font-style:italic;}
+
+  /* ---------- Inheritance tree ---------- */
+  .tree-wrap{display:flex; justify-content:center; padding:10px 0;}
+  .tree-node{
+    cursor:pointer; fill:var(--bg-elevated); stroke:var(--grid-line-strong); stroke-width:1;
+    transition:stroke .15s, fill .15s;
+  }
+  .tree-node.active{stroke:var(--accent); fill:var(--accent-soft);}
+  .tree-label{font-family:var(--font-mono); font-size:12px; fill:var(--text); pointer-events:none;}
+  .tree-sub{font-family:var(--font-mono); font-size:9.5px; fill:var(--text-faint); pointer-events:none;}
+  .tree-line{stroke:var(--grid-line-strong); stroke-width:1.5;}
+
+  .inherit-panel{
+    font-family:var(--font-mono); font-size:12.5px; color:var(--text-muted);
+    background:var(--bg-elevated); border:1px solid var(--grid-line-strong); border-radius:var(--radius);
+    padding:12px 14px; margin-top:14px; min-height:70px;
+  }
+  .inherit-panel .who{color:var(--line-bright); font-family:var(--font-display); font-size:13px; margin-bottom:6px; display:block;}
+  .inherit-panel .method-tag{
+    display:inline-block; margin:2px 4px 2px 0; padding:2px 7px; border-radius:var(--radius);
+    background:var(--accent-soft); color:var(--accent); font-size:11px;
+  }
+  .inherit-panel .method-tag.own{background:rgba(127,216,143,0.15); color:var(--success);}
+
+  /* ---------- Polymorphism shape demo ---------- */
+  .shape-demo{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;}
+  .shape-btn{
+    font-family:var(--font-mono); font-size:12px; padding:8px 14px; border-radius:var(--radius);
+    border:1px solid var(--grid-line-strong); background:var(--bg-elevated); color:var(--text-muted);
+    cursor:pointer; transition:all .15s;
+  }
+  .shape-btn:hover{border-color:var(--line); color:var(--text);}
+  .shape-btn.active{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
+  .shape-inputs{display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
+  .shape-inputs label{font-family:var(--font-mono); font-size:11px; color:var(--text-faint); display:flex; flex-direction:column; gap:5px;}
+  .shape-inputs input{
+    background:#081525; border:1px solid var(--grid-line-strong); color:var(--text);
+    padding:7px 9px; border-radius:var(--radius); font-family:var(--font-mono); font-size:13px; width:90px;
+  }
+
+  /* ---------- Playground ---------- */
+  .pg-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .pg-tab{
+    font-family:var(--font-mono); font-size:11.5px; padding:7px 12px; border-radius:var(--radius);
+    border:1px solid var(--grid-line-strong); background:transparent; color:var(--text-muted); cursor:pointer;
+  }
+  .pg-tab:hover{color:var(--line-bright); border-color:var(--line);}
+
+  footer{
+    border-top:1px solid var(--grid-line-strong); margin-top:60px; padding:30px 0 50px;
+    color:var(--text-faint); font-family:var(--font-mono); font-size:12px; text-align:center;
+  }
+
+  @media (max-width: 860px){
+    .two-col, .press-grid{grid-template-columns:1fr;}
+    .pillars{grid-template-columns:repeat(2,1fr);}
+    .sheet{padding:32px 22px 26px;}
+    .sheet-label{position:static; display:block; margin-top:18px;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="sheet-nav">
+  <div class="wrap">
+    <span class="brand">⌗ OOP/DRAFT</span>
+    <a href="#classes">01 Classes &amp; Objects</a>
+    <a href="#encapsulation">02 Encapsulation</a>
+    <a href="#inheritance">03 Inheritance</a>
+    <a href="#polymorphism">04 Polymorphism</a>
+    <a href="#abstraction">05 Abstraction</a>
+    <a href="#playground">06 Playground</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">AN INTERACTIVE FIELD GUIDE</span>
+    <h1>Object-Oriented Programming,<br>drafted like <span>blueprints</span>.</h1>
+    <p class="lede">A class is a blueprint. An object is something built from it. Stamp your first object below, then work sheet by sheet through the four ideas that hold real programs together — encapsulation, inheritance, polymorphism, and abstraction.</p>
+
+    <div class="pillars">
+      <a class="pillar-card" href="#encapsulation">
+        <span class="num">PILLAR 01</span>
+        <div class="name">Encapsulation</div>
+        <div class="desc">Keep an object's data safe behind methods it controls.</div>
+      </a>
+      <a class="pillar-card" href="#inheritance">
+        <span class="num">PILLAR 02</span>
+        <div class="name">Inheritance</div>
+        <div class="desc">Let one class build on another instead of repeating itself.</div>
+      </a>
+      <a class="pillar-card" href="#polymorphism">
+        <span class="num">PILLAR 03</span>
+        <div class="name">Polymorphism</div>
+        <div class="desc">Call the same method name, get behavior specific to the object.</div>
+      </a>
+      <a class="pillar-card" href="#abstraction">
+        <span class="num">PILLAR 04</span>
+        <div class="name">Abstraction</div>
+        <div class="desc">Expose a simple surface, hide the machinery behind it.</div>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ SHEET 01 — CLASSES & OBJECTS ============ -->
+  <section class="sheet" id="classes">
+    <span class="tick-bl"></span><span class="tick-br"></span>
+    <span class="kicker">THE BASIC IDEA</span>
+    <h2>Classes are blueprints. Objects are what gets built.</h2>
+    <p class="intro">A <strong>class</strong> defines the shape of something — its properties and what it can do. Every time you call <code>new</code>, you stamp out an independent <strong>object</strong> from that shape. Edit the fields below and press the stamp — each object gets its own values, even though they all come from the same blueprint.</p>
+
+    <div class="press-grid">
+      <div>
+        <div class="press-controls">
+          <label>NAME
+            <input id="stampName" value="Aria" maxlength="14">
+          </label>
+          <label>HP
+            <input id="stampHP" type="number" value="120" min="1" max="999">
+          </label>
+          <label>POWER
+            <input id="stampPower" value="Fire Bolt" maxlength="16">
+          </label>
+        </div>
+        <button class="stamp-btn" id="stampBtn" type="button">⚙ new Character( ) — Instantiate</button>
+
+        <svg class="press-machine" viewBox="0 0 400 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="30" y="10" width="340" height="14" rx="2" fill="none" stroke="var(--grid-line-strong)"/>
+          <text x="200" y="20" text-anchor="middle" class="tree-sub" font-size="9">CLASS: Character</text>
+          <g id="pressArm" class="press-arm">
+            <rect x="185" y="24" width="30" height="46" fill="var(--bg-elevated)" stroke="var(--line)"/>
+            <polygon points="170,70 230,70 200,92" fill="var(--accent)" stroke="var(--accent-dim)"/>
+          </g>
+          <rect x="60" y="98" width="280" height="8" fill="none" stroke="var(--grid-line-strong)"/>
+          <g id="pressSpark" class="press-spark">
+            <circle cx="200" cy="94" r="16" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <circle cx="200" cy="94" r="26" fill="none" stroke="var(--accent)" stroke-width="1"/>
+          </g>
+        </svg>
+
+        <div class="code-log" id="codeLog">
+          <div class="tray-empty" style="color:var(--text-faint)">// instantiation log will appear here</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="note" style="margin-top:0;">
+          <strong>Try it:</strong> stamp three or four objects with different names. Notice each <code>obj-card</code> below keeps its own HP and Power — changing one never touches another. That independence is the whole point of an object.
+        </div>
+        <div class="object-tray" id="objectTray">
+          <span class="tray-empty">No objects instantiated yet — press the stamp.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:24px;">
+      This is exactly what the code below does. Run it, then try changing a value and re-running.
+    </div>
+    <div class="sandbox" style="margin-top:12px;">
+      <div class="sandbox-bar">
+        <span class="label">sandbox — classes.js</span>
+        <button class="run-btn" data-run="classesCode" data-out="classesOut">▶ Run</button>
+      </div>
+      <textarea class="code-input" id="classesCode" spellcheck="false">class Character {
+  constructor(name, hp, power) {
+    this.name = name;
+    this.hp = hp;
+    this.power = power;
+  }
+
+  describe() {
+    return `${this.name} has ${this.hp} HP and uses ${this.power}`;
+  }
+}
+
+const hero1 = new Character("Aria", 120, "Fire Bolt");
+const hero2 = new Character("Kade", 95, "Shadow Step");
+
+console.log(hero1.describe());
+console.log(hero2.describe());
+console.log("Same class, independent objects:", hero1.name !== hero2.name);</textarea>
+      <div class="console" id="classesOut"><div class="console-empty">Press Run to see output.</div></div>
+    </div>
+    <span class="sheet-label">SHEET 01/06 — CLASSES &amp; OBJECTS</span>
+  </section>
+
+  <!-- ============ SHEET 02 — ENCAPSULATION ============ -->
+  <section class="sheet" id="encapsulation">
+    <span class="tick-bl"></span><span class="tick-br"></span>
+    <span class="kicker">PILLAR 01</span>
+    <h2>Encapsulation — the object guards its own data.</h2>
+    <p class="intro">Fields prefixed with <code>#</code> are truly private — nothing outside the class can read or write them directly. The object exposes only the methods it chooses, so it can validate every change. Try the two buttons, then look at what each one actually runs.</p>
+
+    <div class="shape-demo">
+      <button class="shape-btn active" data-enc="method">deposit(50) — via method</button>
+      <button class="shape-btn" data-enc="direct">account.#balance = 50 — direct access</button>
+    </div>
+    <div class="sandbox">
+      <div class="sandbox-bar">
+        <span class="label">sandbox — encapsulation.js</span>
+        <button class="run-btn" data-run="encCode" data-out="encOut">▶ Run</button>
+      </div>
+      <textarea class="code-input" id="encCode" spellcheck="false">class BankAccount {
+  #balance = 0;
+
+  constructor(owner) {
+    this.owner = owner;
+  }
+
+  deposit(amount) {
+    if (amount <= 0) throw new Error("Deposit must be positive");
+    this.#balance += amount;
+    return this.#balance;
+  }
+
+  get balance() {
+    return this.#balance;
+  }
+}
+
+const acct = new BankAccount("Priya");
+console.log("Starting balance:", acct.balance);
+console.log("New balance after deposit:", acct.deposit(50));</textarea>
+      <div class="console" id="encOut"><div class="console-empty">Press Run to see output.</div></div>
+    </div>
+    <div class="note">
+      <strong>Swap the button above</strong> to load a version that tries <code>acct.#balance = 50</code> directly from outside the class — it throws a syntax error, because private fields simply don't exist outside their class body. That's encapsulation enforced by the language itself, not just convention.
+    </div>
+    <span class="sheet-label">SHEET 02/06 — ENCAPSULATION</span>
+  </section>
+
+  <!-- ============ SHEET 03 — INHERITANCE ============ -->
+  <section class="sheet" id="inheritance">
+    <span class="tick-bl"></span><span class="tick-br"></span>
+    <span class="kicker">PILLAR 02</span>
+    <h2>Inheritance — build on a class instead of repeating it.</h2>
+    <p class="intro">A subclass gets everything its parent has, plus whatever new it adds — and it can override what it inherits. Click a node in the hierarchy to see what each class actually owns versus what it inherits from <code>Vehicle</code>.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="tree-wrap">
+          <svg viewBox="0 0 320 210" width="100%" style="max-width:340px;">
+            <line x1="160" y1="55" x2="90" y2="115" class="tree-line"/>
+            <line x1="160" y1="55" x2="230" y2="115" class="tree-line"/>
+            <g class="tree-node-group" data-node="vehicle">
+              <rect class="tree-node" x="105" y="15" width="110" height="42" rx="2"/>
+              <text x="160" y="34" text-anchor="middle" class="tree-label">Vehicle</text>
+              <text x="160" y="48" text-anchor="middle" class="tree-sub">base class</text>
+            </g>
+            <g class="tree-node-group" data-node="car">
+              <rect class="tree-node" x="30" y="115" width="110" height="42" rx="2"/>
+              <text x="85" y="134" text-anchor="middle" class="tree-label">Car</text>
+              <text x="85" y="148" text-anchor="middle" class="tree-sub">extends Vehicle</text>
+            </g>
+            <g class="tree-node-group" data-node="moto">
+              <rect class="tree-node" x="170" y="115" width="120" height="42" rx="2"/>
+              <text x="230" y="134" text-anchor="middle" class="tree-label">Motorcycle</text>
+              <text x="230" y="148" text-anchor="middle" class="tree-sub">extends Vehicle</text>
+            </g>
+          </svg>
+        </div>
+        <div class="inherit-panel" id="inheritPanel">
+          <span class="who">Click a node above</span>
+          See which methods a class owns versus inherits.
+        </div>
+      </div>
+
+      <div class="sandbox">
+        <div class="sandbox-bar">
+          <span class="label">sandbox — inheritance.js</span>
+          <button class="run-btn" data-run="inhCode" data-out="inhOut">▶ Run</button>
+        </div>
+        <textarea class="code-input" id="inhCode" spellcheck="false">class Vehicle {
+  constructor(make, topSpeed) {
+    this.make = make;
+    this.topSpeed = topSpeed;
+  }
+  describe() {
+    return `${this.make} — top speed ${this.topSpeed} km/h`;
+  }
+}
+
+class Car extends Vehicle {
+  constructor(make, topSpeed, doors) {
+    super(make, topSpeed);
+    this.doors = doors;
+  }
+  honk() {
+    return "Beep beep!";
+  }
+}
+
+const civic = new Car("Honda", 180, 4);
+console.log(civic.describe());   // inherited from Vehicle
+console.log(civic.honk());       // defined on Car
+console.log("Doors:", civic.doors);</textarea>
+        <div class="console" id="inhOut"><div class="console-empty">Press Run to see output.</div></div>
+      </div>
+    </div>
+    <span class="sheet-label">SHEET 03/06 — INHERITANCE</span>
+  </section>
+
+  <!-- ============ SHEET 04 — POLYMORPHISM ============ -->
+  <section class="sheet" id="polymorphism">
+    <span class="tick-bl"></span><span class="tick-br"></span>
+    <span class="kicker">PILLAR 03</span>
+    <h2>Polymorphism — one method name, different behavior.</h2>
+    <p class="intro">Circle, Square, and Triangle all implement <code>.area()</code> — but each computes it differently. Calling code doesn't need to know which shape it has; it just calls <code>.area()</code> and trusts the object to know what that means for itself.</p>
+
+    <div class="shape-demo">
+      <button class="shape-btn active" data-shape="circle">● Circle</button>
+      <button class="shape-btn" data-shape="square">■ Square</button>
+      <button class="shape-btn" data-shape="triangle">▲ Triangle</button>
+    </div>
+    <div class="shape-inputs" id="shapeInputs">
+      <label>RADIUS <input id="shapeVal1" type="number" value="6" min="1" max="99"></label>
+    </div>
+
+    <div class="sandbox">
+      <div class="sandbox-bar">
+        <span class="label">sandbox — polymorphism.js</span>
+        <button class="run-btn" data-run="polyCode" data-out="polyOut">▶ Run</button>
+      </div>
+      <textarea class="code-input" id="polyCode" spellcheck="false">class Circle {
+  constructor(r) { this.r = r; }
+  area() { return +(Math.PI * this.r ** 2).toFixed(2); }
+}
+class Square {
+  constructor(side) { this.side = side; }
+  area() { return this.side ** 2; }
+}
+class Triangle {
+  constructor(base, height) { this.base = base; this.height = height; }
+  area() { return +(0.5 * this.base * this.height).toFixed(2); }
+}
+
+const shapes = [new Circle(6), new Square(6), new Triangle(6, 8)];
+
+for (const shape of shapes) {
+  console.log(shape.constructor.name, "-> area:", shape.area());
+}</textarea>
+      <div class="console" id="polyOut"><div class="console-empty">Press Run to see output.</div></div>
+    </div>
+    <div class="note">
+      <strong>Note the loop:</strong> it never checks "if this is a Circle, do X." It just calls <code>shape.area()</code> and lets each object answer for itself — that's polymorphism doing the branching for you.
+    </div>
+    <span class="sheet-label">SHEET 04/06 — POLYMORPHISM</span>
+  </section>
+
+  <!-- ============ SHEET 05 — ABSTRACTION ============ -->
+  <section class="sheet" id="abstraction">
+    <span class="tick-bl"></span><span class="tick-br"></span>
+    <span class="kicker">PILLAR 04</span>
+    <h2>Abstraction — expose the "what," hide the "how."</h2>
+    <p class="intro">A <code>Notifier</code> promises one thing: call <code>.send(message)</code> and it gets delivered somehow. Callers never see how email formatting or SMS character limits work — that complexity stays hidden behind a simple, consistent surface.</p>
+
+    <div class="sandbox">
+      <div class="sandbox-bar">
+        <span class="label">sandbox — abstraction.js</span>
+        <button class="run-btn" data-run="absCode" data-out="absOut">▶ Run</button>
+      </div>
+      <textarea class="code-input" id="absCode" spellcheck="false">class Notifier {
+  send(message) {
+    throw new Error("send() must be implemented by a subclass");
+  }
+}
+
+class EmailNotifier extends Notifier {
+  send(message) {
+    return `📧 Emailing: "${message}"`;
+  }
+}
+
+class SMSNotifier extends Notifier {
+  send(message) {
+    const trimmed = message.slice(0, 20);
+    return `📱 Texting (max 20 chars): "${trimmed}"`;
+  }
+}
+
+function alertUser(notifier, message) {
+  // this function has no idea HOW the message gets sent
+  console.log(notifier.send(message));
+}
+
+alertUser(new EmailNotifier(), "Server deployment complete");
+alertUser(new SMSNotifier(), "Server deployment complete");</textarea>
+      <div class="console" id="absOut"><div class="console-empty">Press Run to see output.</div></div>
+    </div>
+    <div class="note">
+      <strong>Try it:</strong> add a <code>PushNotifier</code> class extending <code>Notifier</code> with its own <code>send()</code>, then call <code>alertUser(new PushNotifier(), "...")</code> — <code>alertUser</code> needs zero changes to support it.
+    </div>
+    <span class="sheet-label">SHEET 05/06 — ABSTRACTION</span>
+  </section>
+
+  <!-- ============ SHEET 06 — PLAYGROUND ============ -->
+  <section class="sheet" id="playground">
+    <span class="tick-bl"></span><span class="tick-br"></span>
+    <span class="kicker">FREE DRAFTING TABLE</span>
+    <h2>Playground — write your own blueprint.</h2>
+    <p class="intro">Blank canvas. Load a starting point or write from scratch, then run it. Nothing here is saved or sent anywhere — it all runs locally in your browser.</p>
+
+    <div class="pg-tabs">
+      <button class="pg-tab" data-load="starter">Blank starter</button>
+      <button class="pg-tab" data-load="animal">Animal hierarchy</button>
+      <button class="pg-tab" data-load="stack">Stack (encapsulated)</button>
+    </div>
+
+    <div class="sandbox">
+      <div class="sandbox-bar">
+        <span class="label">sandbox — playground.js</span>
+        <button class="run-btn" data-run="pgCode" data-out="pgOut">▶ Run</button>
+      </div>
+      <textarea class="code-input" id="pgCode" spellcheck="false" style="min-height:280px;">// Sketch a class of your own, then hit Run.
+class Character {
+  constructor(name) {
+    this.name = name;
+  }
+  greet() {
+    return `${this.name} reporting for duty.`;
+  }
+}
+
+const c = new Character("Rook");
+console.log(c.greet());</textarea>
+      <div class="console" id="pgOut"><div class="console-empty">Press Run to see output.</div></div>
+    </div>
+    <span class="sheet-label">SHEET 06/06 — PLAYGROUND</span>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">DRAFTED IN HTML, CSS &amp; VANILLA JS — NO FRAMEWORKS, NO BUILD STEP</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- generic sandbox runner ---------- */
+  function runSandbox(codeId, outId){
+    const code = document.getElementById(codeId).value;
+    const out = document.getElementById(outId);
+    out.innerHTML = "";
+    const lines = [];
+    const push = (cls, args) => {
+      const div = document.createElement("div");
+      div.className = "console-line" + (cls ? " " + cls : "");
+      div.textContent = args.map(a => {
+        if (a instanceof Error) return a.toString();
+        if (typeof a === "object" && a !== null) {
+          try { return JSON.stringify(a); } catch(e){ return String(a); }
+        }
+        return String(a);
+      }).join(" ");
+      lines.push(div);
+    };
+    const fakeConsole = {
+      log: (...a) => push("", a),
+      warn: (...a) => push("", a),
+      error: (...a) => push("error", a)
+    };
+    try {
+      const fn = new Function("console", code);
+      fn(fakeConsole);
+    } catch (e) {
+      push("error", ["Error: " + e.message]);
+    }
+    if (lines.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "console-empty";
+      empty.textContent = "(no output — try adding a console.log)";
+      out.appendChild(empty);
+    } else {
+      lines.forEach(l => out.appendChild(l));
+    }
+  }
+
+  document.querySelectorAll("[data-run]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      runSandbox(btn.getAttribute("data-run"), btn.getAttribute("data-out"));
+    });
+  });
+
+  /* ---------- Sheet 01: stamping press ---------- */
+  let objCount = 0;
+  const tray = document.getElementById("objectTray");
+  const codeLog = document.getElementById("codeLog");
+  const pressArm = document.getElementById("pressArm");
+  const pressSpark = document.getElementById("pressSpark");
+
+  document.getElementById("stampBtn").addEventListener("click", () => {
+    const name = document.getElementById("stampName").value.trim() || "Unnamed";
+    const hp = document.getElementById("stampHP").value || "0";
+    const power = document.getElementById("stampPower").value.trim() || "None";
+
+    pressArm.classList.remove("slam");
+    pressSpark.classList.remove("show");
+    void pressArm.offsetWidth; // restart animation
+    pressArm.classList.add("slam");
+
+    setTimeout(() => {
+      pressSpark.classList.add("show");
+      objCount += 1;
+      const serial = "#" + String(objCount).padStart(3, "0");
+
+      if (tray.querySelector(".tray-empty")) tray.innerHTML = "";
+      const card = document.createElement("div");
+      card.className = "obj-card";
+      card.innerHTML = `
+        <span class="punch"></span>
+        <div class="serial">${serial}</div>
+        <div class="oname">${escapeHtml(name)}</div>
+        <div class="ostat">HP ${escapeHtml(hp)}</div>
+        <div class="ostat">${escapeHtml(power)}</div>
+      `;
+      tray.appendChild(card);
+
+      if (codeLog.querySelector(".tray-empty")) codeLog.innerHTML = "";
+      const line = document.createElement("div");
+      line.textContent = `const obj${objCount} = new Character("${name}", ${hp}, "${power}");`;
+      codeLog.appendChild(line);
+      codeLog.scrollTop = codeLog.scrollHeight;
+    }, 200);
+  });
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[c]));
+  }
+
+  /* ---------- Sheet 02: encapsulation toggle ---------- */
+  const encMethodCode = document.getElementById("encCode").value;
+  const encDirectCode = `class BankAccount {
+  #balance = 0;
+
+  constructor(owner) {
+    this.owner = owner;
+  }
+
+  deposit(amount) {
+    this.#balance += amount;
+    return this.#balance;
+  }
+}
+
+const acct = new BankAccount("Priya");
+
+// Trying to touch the private field from outside the class:
+acct.#balance = 50;
+console.log("This line never runs.");`;
+
+  document.querySelectorAll("[data-enc]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-enc]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const mode = btn.getAttribute("data-enc");
+      document.getElementById("encCode").value = mode === "method" ? encMethodCode : encDirectCode;
+      document.getElementById("encOut").innerHTML = '<div class="console-empty">Press Run to see output.</div>';
+    });
+  });
+
+  /* ---------- Sheet 03: inheritance tree ---------- */
+  const inheritData = {
+    vehicle: {
+      who: "Vehicle (base class)",
+      own: ["constructor(make, topSpeed)", "describe()"],
+      inherited: []
+    },
+    car: {
+      who: "Car extends Vehicle",
+      own: ["constructor(make, topSpeed, doors)", "honk()"],
+      inherited: ["describe()"]
+    },
+    moto: {
+      who: "Motorcycle extends Vehicle",
+      own: ["constructor(make, topSpeed, hasSidecar)", "wheelie()"],
+      inherited: ["describe()"]
+    }
+  };
+  const inheritPanel = document.getElementById("inheritPanel");
+  document.querySelectorAll(".tree-node-group").forEach(g => {
+    g.addEventListener("click", () => {
+      document.querySelectorAll(".tree-node").forEach(n => n.classList.remove("active"));
+      g.querySelector(".tree-node").classList.add("active");
+      const d = inheritData[g.getAttribute("data-node")];
+      let html = `<span class="who">${d.who}</span>`;
+      d.own.forEach(m => html += `<span class="method-tag own">${m}</span>`);
+      d.inherited.forEach(m => html += `<span class="method-tag">inherited: ${m}</span>`);
+      inheritPanel.innerHTML = html;
+    });
+  });
+
+  /* ---------- Sheet 04: polymorphism shape picker ---------- */
+  const shapeInputsEl = document.getElementById("shapeInputs");
+  const shapeConfigs = {
+    circle: { fields: [{id:"shapeVal1", label:"RADIUS", def:6}] },
+    square: { fields: [{id:"shapeVal1", label:"SIDE", def:6}] },
+    triangle: { fields: [{id:"shapeVal1", label:"BASE", def:6},{id:"shapeVal2", label:"HEIGHT", def:8}] }
+  };
+  function renderShapeInputs(shape){
+    const cfg = shapeConfigs[shape];
+    shapeInputsEl.innerHTML = cfg.fields.map(f =>
+      `<label>${f.label} <input id="${f.id}" type="number" value="${f.def}" min="1" max="99"></label>`
+    ).join("");
+  }
+  document.querySelectorAll("[data-shape]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-shape]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const shape = btn.getAttribute("data-shape");
+      renderShapeInputs(shape);
+      const codeMap = {
+        circle: `class Circle {
+  constructor(r) { this.r = r; }
+  area() { return +(Math.PI * this.r ** 2).toFixed(2); }
+}
+const shapes = [new Circle(${document.getElementById("shapeVal1")?.value || 6})];
+for (const shape of shapes) {
+  console.log(shape.constructor.name, "-> area:", shape.area());
+}`,
+        square: `class Square {
+  constructor(side) { this.side = side; }
+  area() { return this.side ** 2; }
+}
+const shapes = [new Square(${shapeConfigs.square.fields[0].def})];
+for (const shape of shapes) {
+  console.log(shape.constructor.name, "-> area:", shape.area());
+}`,
+        triangle: `class Triangle {
+  constructor(base, height) { this.base = base; this.height = height; }
+  area() { return +(0.5 * this.base * this.height).toFixed(2); }
+}
+const shapes = [new Triangle(6, 8)];
+for (const shape of shapes) {
+  console.log(shape.constructor.name, "-> area:", shape.area());
+}`
+      };
+      document.getElementById("polyCode").value = codeMap[shape];
+      document.getElementById("polyOut").innerHTML = '<div class="console-empty">Press Run to see output.</div>';
+    });
+  });
+
+  /* ---------- Sheet 06: playground loader ---------- */
+  const pgSnippets = {
+    starter: `// Sketch a class of your own, then hit Run.
+class Character {
+  constructor(name) {
+    this.name = name;
+  }
+  greet() {
+    return \`\${this.name} reporting for duty.\`;
+  }
+}
+
+const c = new Character("Rook");
+console.log(c.greet());`,
+    animal: `class Animal {
+  constructor(name) { this.name = name; }
+  speak() { return \`\${this.name} makes a sound.\`; }
+}
+class Dog extends Animal {
+  speak() { return \`\${this.name} barks.\`; }
+}
+class Cat extends Animal {
+  speak() { return \`\${this.name} meows.\`; }
+}
+
+const pets = [new Dog("Rex"), new Cat("Milo"), new Animal("Thing")];
+pets.forEach(p => console.log(p.speak()));`,
+    stack: `class Stack {
+  #items = [];
+
+  push(item) {
+    this.#items.push(item);
+  }
+  pop() {
+    return this.#items.pop();
+  }
+  get size() {
+    return this.#items.length;
+  }
+}
+
+const s = new Stack();
+s.push("plate 1");
+s.push("plate 2");
+s.push("plate 3");
+console.log("Size:", s.size);
+console.log("Popped:", s.pop());
+console.log("Size after pop:", s.size);`
+  };
+  document.querySelectorAll("[data-load]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("pgCode").value = pgSnippets[btn.getAttribute("data-load")];
+      document.getElementById("pgOut").innerHTML = '<div class="console-empty">Press Run to see output.</div>';
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
